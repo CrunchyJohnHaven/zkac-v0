@@ -1,0 +1,31 @@
+# Rust build output
+/target
+**/*.rs.bk
+Cargo.lock.bak
+
+# Local environment overrides
+.env
+.env.*
+!.env.example
+
+# Editor and OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Crash and dump artifacts
+core
+*.dump
+*.profraw
+
+# Coverage and audit caches
+/coverage
+*.lcov
+.cargo-audit/
+
+# Local state directories created at runtime (not yet present)
+/state/local/
+/state/scratch/

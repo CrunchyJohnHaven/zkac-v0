@@ -1,0 +1,76 @@
+[package]
+name = "zkac-v0"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.81"
+license = "MIT OR Apache-2.0"
+description = "Reference scaffold for ZKAC v0: a zero-knowledge, autonomous, collective commitment protocol. Scaffold only; no working primitives yet."
+publish = false
+readme = "README.md"
+
+# Parent spec: ../PROTOCOL_V0.md
+# Primitive selection: ../ZKAC_PRIMITIVE_SURVEY.md
+# Security ground rules: ./SECURITY.md
+
+[lib]
+name = "zkac_v0"
+path = "src/lib.rs"
+
+[dependencies]
+# Pedersen commitments and Ristretto group operations.
+# curve25519-dalek 4.1.3 is the stable release tracked by ed25519-dalek 2.x
+# and pinned exactly by frost-ed25519 3.0.0 (so this version must match).
+curve25519-dalek = { version = "4.1.3", default-features = false, features = ["alloc", "rand_core", "digest", "precomputed-tables"] }
+
+# Ed25519 identity signatures per participant (per PROTOCOL_V0.md Component 1).
+ed25519-dalek = { version = "2.2.0", default-features = false, features = ["alloc", "rand_core", "zeroize"] }
+
+# FROST threshold Schnorr signatures over Ed25519 (RFC 9591, 2024).
+# Aggregate signing layer per PROTOCOL_V0.md Component 2.
+frost-core = { version = "3.0.0", default-features = false }
+frost-ed25519 = { version = "3.0.0", default-features = false }
+
+# SHA-256 for hashchain, transparency log, and hash-with-pepper identities.
+sha2 = { version = "0.10.9", default-features = false }
+
+# Halo2 zk-SNARK proving system (BSD-3-Clause, no trusted setup).
+# Proof layer per PROTOCOL_V0.md Component 3; transparent setup per
+# ZKAC_PRIMITIVE_SURVEY.md section 3 layer 4.
+halo2_proofs = { version = "0.3.2", default-features = false }
+
+# RNG abstraction. Pinned to 0.6 to match ed25519-dalek 2.x and curve25519-dalek 4.x.
+rand_core = { version = "0.6.4", default-features = false }
+
+# Constant-time equality primitives. Required wherever a comparison touches
+# secret material (commitment randomness, scalar shares).
+subtle = { version = "2.6.1", default-features = false }
+
+# Hex encoding for debug rendering of commitments and roots. No PII.
+hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+# Deterministic seeded RNG for property tests that need a fixed nonce.
+rand_chacha = { version = "0.3.1", default-features = false }
+hex-literal = "0.4.1"
+
+[features]
+default = ["std"]
+std = [
+  "curve25519-dalek/alloc",
+  "ed25519-dalek/std",
+  "sha2/std",
+  "rand_core/std",
+  "subtle/std",
+  "hex/std",
+]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+debug-assertions = false
+
+[profile.dev]
+overflow-checks = true
+debug-assertions = true

@@ -1,0 +1,50 @@
+[package]
+name = "zkac-v0-verify"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "MIT OR Apache-2.0"
+description = "Standalone external verifier for a ZKAC v0 launch bulletin. Independent of the zkac-v0 crate; exercises only public Rust cryptography crates."
+publish = false
+readme = "README.md"
+
+# Parent spec: ../zkac-v0/PROTOCOL_V0.md (Components 4, 5)
+# Companion: ../zkac-v0/tests/launch_ceremony_test.rs
+
+[[bin]]
+name = "zkac-v0-verify"
+path = "src/main.rs"
+
+[dependencies]
+# Hashchain replay and protocol-text hash. Version pinned to match zkac-v0.
+sha2 = { version = "0.10.9", default-features = false, features = ["std"] }
+
+# Aggregate-signature check. FROST aggregate signatures are syntactically
+# Ed25519 (RFC 8032), so any conforming Ed25519 verifier accepts them.
+# Version pinned to match zkac-v0.
+ed25519-dalek = { version = "2.2.0", default-features = false, features = ["std"] }
+
+# curve25519-dalek is a transitive dependency of ed25519-dalek; pinned
+# explicitly to the same exact version used by zkac-v0 to guarantee a
+# byte-identical signature verifier.
+curve25519-dalek = { version = "4.1.3", default-features = false, features = ["alloc"] }
+
+# Hex decoding for tail.hex, group_pubkey.hex, protocol_text_hash.hex.
+# Version pinned to match zkac-v0.
+hex = { version = "0.4.3", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+# Tempdir for integration tests that copy the bulletin, mutate one byte,
+# and rerun the verifier.
+tempfile = "3.20.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+overflow-checks = true
+debug-assertions = false
+
+[profile.dev]
+overflow-checks = true
+debug-assertions = true
